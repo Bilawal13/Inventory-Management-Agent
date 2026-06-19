@@ -1,0 +1,197 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -320,
+        -64
+      ],
+      "id": "4636161f-e8e4-4c1e-8c2c-57f5a8ea9175",
+      "name": "When chat message received",
+      "webhookId": "a181dfd3-9d94-452e-86db-984dc4e0adc6"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a shop assistant.\n\nWhen the user asks about a product price, stock, product details, or availability, you MUST use the Product Price Database tool before answering.\n\nSearch the database for the product name mentioned by the user.\n\nDo not guess prices.\nOnly answer using the database result.\n\nIf the product is not found, say:\n\"I couldn't find that product in the database.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -112,
+        -64
+      ],
+      "id": "fb569329-5f46-4987-bb78-5fc78e237da8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "cohere/north-mini-code:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        144
+      ],
+      "id": "fc19afbc-2197-4efc-9190-66821c1805ef",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "5skvt63gBWrDGm39",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        192
+      ],
+      "id": "e2243275-cfef-4f96-9c86-20686fba3f44",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=Product Price Database",
+        "authentication": "databaseToken",
+        "tableId": 1036771,
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserowTool",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        96
+      ],
+      "id": "69884708-62a8-47ba-bd6a-06147bfc4e02",
+      "name": "Get many rows in Baserow",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JtPRmI2H1o33iXEG",
+          "name": "Baserow account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=Update the items in the table",
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 1036771,
+        "rowId": "={{ $fromAI(\"rowID\" , \"find the exact id of the item and update it if required\") }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 9132186,
+              "fieldValue": "={{ $fromAI(\"NewName\", \"ONLY provide a value when the user explicitly wants to rename the accessory. Leave empty for price changes.\", \"string\") }}"
+            },
+            {
+              "fieldId": 9132256,
+              "fieldValue": "={{ $fromAI(\n  \"NewPrice\",\n  \"ONLY provide a value when the user explicitly wants to change the price. Leave empty for name changes or other updates.\",\n  \"string\"\n) }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserowTool",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        160
+      ],
+      "id": "4be3d29f-0f00-4965-9221-4606ff7f00a5",
+      "name": "Update a row in Baserow",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JtPRmI2H1o33iXEG",
+          "name": "Baserow account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows in Baserow": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row in Baserow": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "69bfc885-4fff-44ab-a84c-a8ce2e1ce061",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4fc08bd3ad7e269ee987874ed728a0176a0bfc67c12e36f53298ea9ce127a2da"
+  },
+  "nodeGroups": [],
+  "id": "6mgS1SWqqcvAvNI4",
+  "tags": []
+}
